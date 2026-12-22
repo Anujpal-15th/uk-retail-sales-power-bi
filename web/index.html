@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK Online Gift Shop: Sales Performance</title>
+<meta name="description" content="Sales, orders, returns and customers of a UK online gift shop, December 2009 to November 2011.">
+<style>
+:root { color-scheme: light dark; --page:#f9f9f9; --card:#fff; --ink:#191919; --soft:#5f5f5f; --grid:#e7e7e7; --axis:#c2c2c2; --edge:#8a8a8a; --blue:#257de0; --orange:#f47230; --good:#006c10; --bad:#b42b2c; }
+@media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --card:#191919; --ink:#efefef; --soft:#a6a6a6; --grid:#303030; --axis:#474747; --edge:#777; --blue:#338ced; --orange:#e76624; --good:#53c556; --bad:#f08485; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:1180px; margin:auto; padding:24px 16px 32px; }
+h1 { font-size:26px; line-height:1.2; margin:0 0 4px; }
+h2 { font-size:16px; margin:0; }
+p { margin:0; } a { color:inherit; } .soft { color:var(--soft); }
+.filters { display:flex; flex-wrap:wrap; gap:16px; margin:20px 0 16px; }
+label { font-size:13px; color:var(--soft); }
+select, button { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--edge); border-radius:6px; }
+select { display:block; margin-top:4px; min-width:170px; max-width:100%; padding:7px 10px; }
+button { font-size:12px; padding:4px 10px; cursor:pointer; white-space:nowrap; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.card { background:var(--card); border:1px solid var(--grid); border-radius:8px; padding:16px; min-width:0; }
+.kpi b { display:block; font-size:30px; font-weight:600; line-height:1.25; }
+.kpi span, .kpi small { display:block; color:var(--soft); font-size:13px; }
+.kpi small.up { color:var(--good); } .kpi small.down { color:var(--bad); }
+.charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:16px 0; }
+.top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.sub { font-size:13px; color:var(--soft); margin:2px 0 10px; }
+.legend { display:flex; gap:16px; font-size:13px; color:var(--soft); margin-bottom:6px; }
+.legend i { display:inline-block; width:16px; height:2px; vertical-align:middle; margin-right:6px; background:var(--blue); }
+.legend i.prev { background:var(--orange); }
+svg { display:block; width:100%; overflow:visible; font-size:12px; fill:var(--ink); }
+svg .tick { fill:var(--soft); }
+svg .bar:hover rect.mark, svg .bar:focus rect.mark { opacity:.75; }
+svg .bar:focus-visible { outline:2px solid var(--blue); }
+table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+th, td { text-align:right; padding:4px 6px; border-bottom:1px solid var(--grid); }
+th:first-child, td:first-child { text-align:left; overflow-wrap:anywhere; }
+th { color:var(--soft); font-weight:600; }
+dl { margin:12px 0 0; font-size:13px; color:var(--soft); }
+dt { display:inline; color:var(--ink); font-weight:600; } dd { display:inline; margin:0; }
+dd::after { content:""; display:block; }
+.text ul { padding-left:18px; margin:8px 0 0; } .text li { margin-bottom:5px; }
+.text { margin-top:16px; }
+.shot { display:block; max-width:100%; height:auto; border:1px solid var(--grid); border-radius:6px; }
+#tip { position:fixed; pointer-events:none; background:var(--card); border:1px solid var(--edge); border-radius:6px; padding:6px 10px; font-size:13px; max-width:240px; z-index:2; }
+footer { margin-top:16px; font-size:13px; color:var(--soft); }
+@media (max-width:760px) { .charts { grid-template-columns:minmax(0,1fr); } .kpis { grid-template-columns:repeat(2,1fr); gap:8px; } .card { padding:12px; } .kpi b { font-size:22px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>UK Online Gift Shop: Sales Performance</h1>
+  <p class="soft">December 2009 to November 2011. Source: UCI "Online Retail II" dataset.</p>
+
+  <div class="filters">
+    <label>Business year (Dec to Nov) <select id="fy"><option value="FY2011">FY2011 (Dec 2010 – Nov 2011)</option><option value="FY2010">FY2010 (Dec 2009 – Nov 2010)</option></select></label>
+    <label>Country <select id="country"><option value="">All countries</option></select></label>
+  </div>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="charts">
+    <div class="card" id="c-months"><div class="top"><h2>Monthly net sales</h2></div><p class="sub">Sales minus returns. Hover, or focus and use the arrow keys.</p><div class="body"></div></div>
+    <div class="card" id="c-products"><div class="top"><h2>Top 10 products by net sales</h2></div><p class="sub">Sales minus returns.</p><div class="body"></div></div>
+    <div class="card" id="c-countries"><div class="top"><h2>Top 10 countries outside the UK</h2></div><p class="sub"></p><div class="body"></div></div>
+    <div class="card" id="c-segments"><div class="top"><h2>Net sales by customer segment</h2></div><p class="sub">Each customer's segment is measured at 9 December 2011.</p><div class="body"></div>
+      <dl>
+        <dt>Active repeat:</dt> <dd>2 or more orders, last purchase within 90 days.</dd>
+        <dt>At risk:</dt> <dd>2 or more orders, last purchase 91 to 365 days ago.</dd>
+        <dt>Lost repeat:</dt> <dd>2 or more orders, last purchase over 365 days ago.</dd>
+        <dt>One-time:</dt> <dd>only 1 order.</dd>
+        <dt>No customer ID:</dt> <dd>the shop did not record who bought.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card text">
+    <h2>The Power BI report</h2>
+    <p class="sub">This page is a web version; the same numbers come from a Power BI report with a star schema and DAX measures. A screenshot is shown because a Power BI file cannot run in a web page.</p>
+    <a href="power_bi_dashboard.png"><img class="shot" src="power_bi_dashboard.png" width="1280" height="720" loading="lazy" alt="Screenshot of the Power BI report showing sales performance of the online gift shop"></a>
+  </section>
+
+  <section class="card text">
+    <h2>Key findings (FY2011, all countries)</h2>
+    <ul id="findings"></ul>
+  </section>
+  <section class="card text">
+    <h2>Limitations</h2>
+    <ul>
+      <li>There is no cost data, so this shows sales, not profit.</li>
+      <li id="noid"></li>
+      <li>One cancelled £77,184 order in January 2011 explains the rise in the return rate (all countries) from 2.56% in FY2010 to 3.13% in FY2011. Without it, removed from both gross sales and returns, the FY2011 rate would be about 2.35%.</li>
+      <li>Only two full years are compared. That is too little to call a long-term trend.</li>
+      <li>Segments use purchases up to 9 December 2011, also when you view FY2010.</li>
+      <li>Postage, fees, vouchers and lines without a price were removed during cleaning.</li>
+      <li>These patterns show what happened. They do not show why.</li>
+    </ul>
+  </section>
+  <footer>Data: Chen, D. (2012), <a href="https://doi.org/10.24432/C5CG6D">Online Retail II</a>, UCI Machine Learning Repository (CC BY 4.0), cleaned for this project.</footer>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="data.js"></script>
+<script>
+const D = window.DATA;
+const MONTHS = ["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"];
+const $ = id => document.getElementById(id);
+const gbp = v => (v < 0 ? "-£" : "£") + Math.abs(Math.round(v)).toLocaleString("en-GB");
+const short = v => Math.abs(v) >= 1e6 ? "£" + +(v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 1e3 ? "£" + +(v / 1e3).toFixed(1) + "K" : gbp(v);
+
+// Make an element. Text is always set with textContent.
+function el(tag, attrs = {}, parent, text) {
+  const svg = ["svg","g","rect","line","path","text","circle"].includes(tag);
+  const e = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.append(e);
+  return e;
+}
+
+const tip = $("tip");
+function showTip(x, y, lines) {
+  tip.replaceChildren(...lines.map((t, i) => el(i ? "div" : "strong", {}, null, t)));
+  tip.hidden = false;
+  tip.style.left = Math.max(4, Math.min(x + 12, innerWidth - tip.offsetWidth - 4)) + "px";
+  tip.style.top = Math.max(4, y - tip.offsetHeight - 10) + "px";
+}
+const hideTip = () => tip.hidden = true;
+addEventListener("scroll", hideTip, { passive: true });
+addEventListener("keydown", e => e.key === "Escape" && hideTip());
+
+// Each chart card has a button that swaps the chart for a table.
+const tableOn = {};
+for (const card of document.querySelectorAll(".charts .card")) {
+  const b = el("button", { type: "button", "aria-pressed": "false" }, card.querySelector(".top"), "View as table");
+  b.onclick = () => {
+    tableOn[card.id] = !tableOn[card.id];
+    b.textContent = tableOn[card.id] ? "View as chart" : "View as table";
+    b.setAttribute("aria-pressed", String(tableOn[card.id]));
+    render();
+  };
+}
+
+function table(box, head, rows) {
+  const t = el("table", {}, box);
+  const h = el("tr", {}, el("thead", {}, t));
+  head.forEach(c => el("th", { scope: "col" }, h, c));
+  const body = el("tbody", {}, t);
+  rows.forEach(r => { const tr = el("tr", {}, body); r.forEach(c => el("td", {}, tr, c)); });
+}
+
+// Horizontal bars: name above, bar below, value at the end of the bar.
+function bars(id, heading, rows, highlight) {
+  const box = $(id).querySelector(".body");
+  box.replaceChildren();
+  if (!rows.length) return el("p", { class: "soft" }, box, "No sales for this selection.");
+  if (tableOn[id]) return table(box, [heading, "Net sales"], rows.map(r => [r[0], gbp(r[1])]));
+  const W = box.clientWidth, ROW = 38, max = Math.max(...rows.map(r => r[1]), 1);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${rows.length * ROW}`, height: rows.length * ROW, role: "list", "aria-label": heading + " by net sales" }, box);
+  rows.forEach(([name, value], i) => {
+    const hi = name === highlight;
+    const g = el("g", { class: "bar", tabindex: 0, role: "listitem", "aria-label": `${name}: ${gbp(value)}`, transform: `translate(0,${i * ROW})` }, svg);
+    el("rect", { width: W, height: ROW, fill: "transparent" }, g);
+    const label = el("text", { x: 0, y: 13, "font-weight": hi ? 700 : 400 }, g, name + (hi ? " (selected)" : ""));
+    for (let s = name; label.getComputedTextLength() > W && s.length > 4;) label.textContent = (s = s.slice(0, -2)) + "…";
+    const w = Math.max(value, 0) / max * (W - 70), r = Math.min(4, w);
+    el("path", { d: `M0 19h${w - r}q${r} 0 ${r} ${r}v${14 - 2 * r}q0 ${r} ${-r} ${r}H0z`, fill: hi ? "var(--orange)" : "var(--blue)" }, g);
+    el("text", { x: w + 6, y: 31, class: "tick" }, g, short(value));
+    const lines = [gbp(value), name];
+    g.onpointermove = e => showTip(e.clientX, e.clientY, lines);
+    g.onfocus = () => { const b = g.getBoundingClientRect(); showTip(b.left + w, b.top + 20, lines); };
+    g.onpointerleave = g.onblur = hideTip;
+  });
+}
+
+function lineChart(series) {
+  const box = $("c-months").querySelector(".body");
+  box.replaceChildren();
+  if (tableOn["c-months"]) return table(box, ["Month", ...series.map(s => s.name)],
+    MONTHS.map((m, i) => [m, ...series.map(s => gbp(s.values[i]))]));
+  const legend = el("div", { class: "legend" }, box);
+  series.forEach(s => { const k = el("span", {}, legend); el("i", s.prev ? { class: "prev" } : {}, k); k.append(s.name); });
+  const W = box.clientWidth, H = 300, L = 46, R = 8, T = 10, B = 24;
+  const all = series.flatMap(s => s.values);
+  const top = Math.max(...all, 1), bottom = Math.min(...all, 0);
+  const pow = 10 ** Math.floor(Math.log10((top - bottom) / 4));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * pow).find(s => (top - bottom) / s <= 5);
+  const lo = Math.floor(bottom / step) * step, hi = Math.ceil(top / step) * step;
+  const x = i => L + i * (W - L - R) / 11, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img", "aria-label": "Line chart of monthly net sales. Use left and right arrow keys to read each month." }, box);
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, svg);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "tick" }, svg, short(v));
+  }
+  MONTHS.forEach((m, i) => (W > 420 || i % 2 === 0) && el("text", { x: x(i), y: H - 6, "text-anchor": "middle", class: "tick" }, svg, m));
+  const cross = el("line", { y1: T, y2: H - B, stroke: "var(--edge)", visibility: "hidden" }, svg);
+  [...series].reverse().forEach(s => {
+    const color = s.prev ? "var(--orange)" : "var(--blue)";
+    el("path", { d: "M" + s.values.map((v, i) => `${x(i)} ${y(v)}`).join("L"), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    s.values.forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: 4, fill: color, stroke: "var(--card)", "stroke-width": 2 }, svg));
+  });
+  let at = 0;
+  function point(i, py) {
+    at = Math.max(0, Math.min(11, i));
+    cross.setAttribute("x1", x(at)); cross.setAttribute("x2", x(at)); cross.setAttribute("visibility", "visible");
+    const b = svg.getBoundingClientRect();
+    showTip(b.left + x(at), py ?? b.top + 60, [MONTHS[at], ...series.map(s => `${s.name}: ${gbp(s.values[at])}`)]);
+  }
+  const leave = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
+  svg.onpointermove = e => point(Math.round((e.clientX - svg.getBoundingClientRect().left - L) / ((W - L - R) / 11)), e.clientY);
+  svg.onpointerleave = svg.onblur = leave;
+  svg.onfocus = () => point(at);
+  svg.onkeydown = e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (move) { e.preventDefault(); point(at + move); }
+  };
+}
+
+function kpiTiles(fy, view, prev) {
+  const box = $("kpis");
+  box.replaceChildren();
+  const [, , net, orders, aov, rate] = view ? view.kpi : [];
+  let note = "Sales minus returns", cls = "";
+  if (fy === "FY2010") note = "No earlier year to compare";
+  else if (!prev || prev.kpi[2] <= 0) note = "No FY2010 sales to compare";
+  else if (view) {
+    const yoy = net / prev.kpi[2] - 1;
+    cls = yoy >= 0 ? "up" : "down";
+    note = `${yoy >= 0 ? "▲" : "▼"} ${(Math.abs(yoy) * 100).toFixed(1)}% ${yoy >= 0 ? "up" : "down"} vs FY2010`;
+  }
+  const tiles = [
+    ["Net Sales", view ? short(net) : "–", note, cls],
+    ["Orders", view ? orders.toLocaleString("en-GB") : "–", "Invoices with a sale"],
+    ["Average Order Value", aov != null ? gbp(aov) : "–", "Gross sales ÷ orders"],
+    ["Return Rate", rate != null ? (rate * 100).toFixed(1) + "%" : "–", "Returns value ÷ gross sales"],
+  ];
+  for (const [name, value, small, c] of tiles) {
+    const tile = el("div", { class: "card kpi" }, box);
+    el("span", {}, tile, name); el("b", {}, tile, value); el("small", c ? { class: c } : {}, tile, small);
+  }
+}
+
+function render() {
+  hideTip();
+  const fy = $("fy").value, country = $("country").value;
+  const view = D.views[`${fy}|${country}`];
+  const prev = fy === "FY2011" ? D.views[`FY2010|${country}`] : null;
+  kpiTiles(fy, view, prev);
+
+  const zero = Array(12).fill(0);
+  const series = [{ name: fy, values: view ? view.months : zero }];
+  if (prev) series.push({ name: "FY2010", values: prev.months, prev: true });
+  lineChart(series);
+
+  bars("c-products", "Product", view ? view.products : []);
+
+  const ranking = D.topCountries[fy];
+  let text = "The UK is left out because it is most of all sales.";
+  if (country === "United Kingdom") text += " You picked the UK, so no bar is highlighted.";
+  else if (country && !ranking.some(r => r[0] === country)) text += ` ${country} is not in the top 10.`;
+  $("c-countries").querySelector(".sub").textContent = text;
+  bars("c-countries", "Country", ranking, country);
+
+  const segments = view ? Object.entries(view.segments) : [];
+  const total = view ? Math.abs(view.kpi[2]) : 0;
+  // "Returns only" is shown only if it is at least 1% of net sales
+  bars("c-segments", "Segment", segments.filter(([s, v]) => s !== "Returns only" || Math.abs(v) >= total * 0.01));
+}
+
+D.countries.forEach(c => el("option", { value: c }, $("country"), c));
+D.findings.forEach(f => el("li", {}, $("findings"), f));
+$("noid").textContent = `${Math.round(D.noIdShare * 100)}% of FY2011 net sales have no customer ID, so customer results do not cover all sales.`;
+$("fy").onchange = $("country").onchange = render;
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; render(); } });
+render();
+</script>
+</body>
+</html>

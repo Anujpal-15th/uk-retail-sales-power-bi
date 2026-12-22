@@ -1,0 +1,50 @@
+table DimCustomer
+	lineageTag: 44075e5e-bdd3-47f3-9042-081e3b8a9b3c
+
+	column CustomerID
+		dataType: int64
+		lineageTag: 57923187-2b2d-4f55-9fa5-812dde3b04ab
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column FirstPurchase
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: c3c3ac39-5853-47d0-a052-571156c8672f
+		summarizeBy: none
+		sourceColumn: FirstPurchase
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LastPurchase
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: cb895eb7-0865-4896-a399-92ae1fbccfd7
+		summarizeBy: none
+		sourceColumn: LastPurchase
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Orders
+		dataType: int64
+		isHidden
+		lineageTag: b754ede7-9cea-4b5c-a2ba-119bdf5c214d
+		summarizeBy: none
+		sourceColumn: Orders
+
+	column Segment
+		dataType: string
+		lineageTag: 410f1ca2-0019-4048-bef1-9bb622e72820
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition DimCustomer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "DimCustomer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"CustomerID", Int64.Type}, {"FirstPurchase", type date}, {"LastPurchase", type date}, {"Orders", Int64.Type}, {"Segment", type text}}, "en-GB")
+				in
+				    Types
+

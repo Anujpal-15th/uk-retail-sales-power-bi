@@ -1,0 +1,6 @@
+step,rows_after,rows_removed
+Load both sheets,1067371,0
+Remove the days that are in both sheets,1044848,22523
+Remove repeated identical lines,1033036,11812
+"Remove postage, fees, vouchers, tests and manual entries",1027235,5801
+Remove lines with no price (stock corrections),1021272,5963

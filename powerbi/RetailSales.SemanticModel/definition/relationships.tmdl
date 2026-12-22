@@ -1,0 +1,16 @@
+relationship Sales_DimDate
+	fromColumn: FactSales.Date
+	toColumn: DimDate.Date
+
+relationship Sales_DimProduct
+	fromColumn: FactSales.StockCode
+	toColumn: DimProduct.StockCode
+
+relationship Sales_DimCustomer
+	fromColumn: FactSales.CustomerID
+	toColumn: DimCustomer.CustomerID
+
+relationship Sales_DimCountry
+	fromColumn: FactSales.Country
+	toColumn: DimCountry.Country
+

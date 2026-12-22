@@ -1,0 +1,25 @@
+table DimProduct
+	lineageTag: 43a74561-d6a1-4a1b-84d6-faed72771b6d
+
+	column StockCode
+		dataType: string
+		lineageTag: 600d5347-d66c-4d97-8ba4-40b8dc3a23ee
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	column Product
+		dataType: string
+		lineageTag: e40a6be5-0195-4ee8-92d7-802a1740281a
+		summarizeBy: none
+		sourceColumn: Product
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "DimProduct.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"StockCode", type text}, {"Product", type text}}, "en-GB")
+				in
+				    Types
+

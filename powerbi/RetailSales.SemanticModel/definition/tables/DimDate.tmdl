@@ -1,0 +1,44 @@
+table DimDate
+	lineageTag: 2bb774d4-6db1-429a-933b-1f28c0c8442a
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 230fa042-9165-4b7e-b53c-cf96bd04b2fb
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FiscalYear
+		dataType: string
+		lineageTag: ed89f16e-9aff-4c50-a678-5b2411937586
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+	column FiscalMonthNo
+		dataType: int64
+		isHidden
+		lineageTag: 32601c0f-5388-46a8-a578-48528f03ec0e
+		summarizeBy: none
+		sourceColumn: FiscalMonthNo
+
+	column MonthName
+		dataType: string
+		lineageTag: 85f4b765-c960-48df-989e-ac90eb29efba
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: FiscalMonthNo
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "DimDate.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"FiscalYear", type text}, {"FiscalMonthNo", Int64.Type}, {"MonthName", type text}}, "en-GB")
+				in
+				    Types
+

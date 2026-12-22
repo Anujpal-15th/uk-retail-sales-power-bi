@@ -1,0 +1,25 @@
+table DimCountry
+	lineageTag: 18083f76-d104-45c3-bc54-f1e1f6b7403e
+
+	column Country
+		dataType: string
+		lineageTag: 2e198e79-853a-4cc0-9bad-75a6a3631e24
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Market
+		dataType: string
+		lineageTag: bccfc4e2-4671-45e0-acc7-5ec7e7f7eb10
+		summarizeBy: none
+		sourceColumn: Market
+
+	partition DimCountry = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "DimCountry.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Country", type text}, {"Market", type text}}, "en-GB")
+				in
+				    Types
+

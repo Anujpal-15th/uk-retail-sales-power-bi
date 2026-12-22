@@ -1,0 +1,6 @@
+/// Folder that holds the cleaned CSV files. Change it if the project moves.
+expression DataFolder = "D:\Progrraming file\Data Analysis\project\data\clean\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e8126844-4dea-432a-8683-0a8c77e10f70
+
+	annotation PBI_ResultType = Text
+

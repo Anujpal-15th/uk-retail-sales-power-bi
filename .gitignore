@@ -1,0 +1,10 @@
+# Big or downloaded files: anyone can recreate them (see README)
+data/raw/*
+data/clean/*
+!data/clean/cleaning_log.csv
+
+# Local only
+.claude/
+.vercel/
+.env*
+__pycache__/

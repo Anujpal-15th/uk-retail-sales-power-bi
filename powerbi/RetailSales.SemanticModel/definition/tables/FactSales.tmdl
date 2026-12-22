@@ -1,0 +1,128 @@
+table FactSales
+	lineageTag: fc494813-29f0-4e1d-bd06-4546ae216ca0
+
+	/// All sales minus returns. Return lines are negative, so a simple sum is net.
+	measure 'Net Sales' = SUM(FactSales[LineAmount])
+		formatString: £#,0
+		lineageTag: 9410b94f-1a53-482a-836d-2ec3eb850610
+
+	/// Sales before returns are taken off.
+	measure 'Gross Sales' = CALCULATE([Net Sales], FactSales[LineType] = "Sale")
+		formatString: £#,0
+		lineageTag: 5d032c55-c49c-4625-a734-83cfcb90c4b2
+
+	/// Value of returned or cancelled lines, shown as a positive number.
+	measure 'Returns Value' = -CALCULATE([Net Sales], FactSales[LineType] = "Return")
+		formatString: £#,0
+		lineageTag: 70d1ee38-67cc-4d7d-9cb9-649de8043a48
+
+	/// Each invoice counts once, even with many product lines.
+	measure Orders = CALCULATE(DISTINCTCOUNT(FactSales[Invoice]), FactSales[LineType] = "Sale")
+		formatString: #,0
+		lineageTag: 4b4f94f2-000e-4b19-98f6-c199ca184e36
+
+	/// Gross sales for each order.
+	measure 'Average Order Value' = DIVIDE([Gross Sales], [Orders])
+		formatString: £#,0.00
+		lineageTag: 902d2060-55b5-4cd7-bd25-69add6944cf3
+
+	/// Share of gross sales that was returned or cancelled.
+	measure 'Return Rate' = DIVIDE([Returns Value], [Gross Sales])
+		formatString: 0.0%
+		lineageTag: 16cd3c47-6911-4439-99e0-38a874fc9540
+
+	/// Known customers only. 0 means no customer ID was recorded.
+	measure Customers = CALCULATE(DISTINCTCOUNT(FactSales[CustomerID]), FactSales[LineType] = "Sale", FactSales[CustomerID] <> 0)
+		formatString: #,0
+		lineageTag: 136f5ae2-a6b7-4177-acea-94593f16c77e
+
+	/// Net sales for the same dates one year earlier.
+	measure 'Net Sales Last Year' = CALCULATE([Net Sales], SAMEPERIODLASTYEAR(DimDate[Date]))
+		formatString: £#,0
+		lineageTag: 23e59bcb-f8d9-4cf4-8952-4b8a368ce54b
+
+	/// Growth against last year. Blank unless exactly one business year is selected.
+	measure 'YoY Growth' =
+			IF(
+				HASONEVALUE(DimDate[FiscalYear]),
+				DIVIDE([Net Sales] - [Net Sales Last Year], [Net Sales Last Year])
+			)
+		formatString: 0.0%
+		lineageTag: d8230333-3c33-4d18-b21d-5088d6f78c9e
+
+	/// Net sales outside the UK.
+	measure 'International Net Sales' = CALCULATE([Net Sales], KEEPFILTERS(DimCountry[Market] = "International"))
+		formatString: £#,0
+		lineageTag: ee5fd700-a17a-4d9f-adef-d89f85ce1936
+
+	column Invoice
+		dataType: string
+		lineageTag: d9a0e2c4-6d62-49bb-96d7-d746d71049b9
+		summarizeBy: none
+		sourceColumn: Invoice
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 6a44f9d1-5459-49d2-a414-84e16bb9921c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StockCode
+		dataType: string
+		isHidden
+		lineageTag: 7855919e-a0a0-4653-98e8-193520ea1148
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	column CustomerID
+		dataType: int64
+		isHidden
+		lineageTag: a35d59c1-71bf-466f-b007-a0cdcb89001c
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column Country
+		dataType: string
+		isHidden
+		lineageTag: d86d8567-db12-4e1d-95fc-3ba76f48b223
+		summarizeBy: none
+		sourceColumn: Country
+
+	column LineType
+		dataType: string
+		lineageTag: 74406815-bfd4-4d18-bdc7-a9456f410f32
+		summarizeBy: none
+		sourceColumn: LineType
+
+	column Quantity
+		dataType: int64
+		lineageTag: e40816be-5717-4304-ab2a-4392c50c8752
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column UnitPrice
+		dataType: double
+		lineageTag: af693479-c2ff-4fd3-9261-61405968e914
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column LineAmount
+		dataType: decimal
+		lineageTag: 8b10af2f-6f82-46e1-b591-64a6e2cb34fe
+		summarizeBy: none
+		sourceColumn: LineAmount
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "FactSales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Invoice", type text}, {"Date", type date}, {"StockCode", type text}, {"CustomerID", Int64.Type}, {"Country", type text}, {"LineType", type text}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"LineAmount", Currency.Type}}, "en-GB")
+				in
+				    Types
+
