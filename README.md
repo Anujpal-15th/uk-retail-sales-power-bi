@@ -2,6 +2,8 @@
 
 **Goal:** find out if sales are growing, what sells best, which countries matter most, and which customers may be leaving.
 
+**[Open the live dashboard](https://uk-retail-sales-power-bi.vercel.app)**
+
 **Tools:** Power BI (DAX, Power Query), Python, Pandas, SQL (SQLite), HTML and JavaScript, Git
 
 ![Power BI report: sales performance for FY2011](web/power_bi_dashboard.png)
